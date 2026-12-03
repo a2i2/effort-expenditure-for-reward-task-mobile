@@ -66,6 +66,8 @@ npm run preview
 ## Response Data Structure
 Note: When 'Game Time' is mentioned it refers to the Clock used by the Phaser Game Engine which counts in milliseconds from the time the scene is originally created. The scene is restarted whenever a new trial occurs but will retain the same Clock for the scene and thus the the will continue to increment without resetting untill a new scene is reached.
 
+Note: earlier versions of the game set `powerCountdown` to the start of the first countdown shown in a trial. For main trials and practice trial 4 (index 3) that was the RouteSelectorPanel's countdown rather than the power-up countdown, and a route timeout recorded that time rather than `0`.
+
 ### PracticeTaskAttempt
 | Field | Type | Description |
 |-------|------|-------------|
@@ -77,7 +79,8 @@ Note: When 'Game Time' is mentioned it refers to the Clock used by the Phaser Ga
 | `trialSuccess` | Boolean | Whether or not the user reached the effort threshold current trial (0 or 1). |
 | `maxPressCount` | Number | The maximum number of times the power button was pressed during the power up animation during the practice trials. |
 | `createdAt` | Date | A timestamp measured in seconds since January 1, 1970 (UTC), of when each trial (practice and main) are saved to the local database. |
-| `powerCountdown` | Number | The Game Time at which the power-up countdown timer begins to tick down. |
+| `powerCountdown` | Number | The Game Time at which the power-up countdown timer begins to tick down, which happens when the user taps 'Ready' on the power panel. If this value is `0` then the power panel was never shown because the route choice timed out (`choice` is 'timeout'), which can only happen in practice trial 4 (index 3). |
+| `choice` | String | The user's choice of route for the current practice trial ('route 1', 'route 2' or 'timeout'). 'Timeout' means they failed to select a route within the time given. For practice trials 1 & 2 (index 0 & 1) no route choice is offered, so this value is `null`. Older versions of the game did not send this field.
 
 ### TaskAttempt
 | Field | Type | Description |
@@ -101,4 +104,4 @@ Note: When 'Game Time' is mentioned it refers to the Clock used by the Phaser Ga
 | `recalibration` | Boolean | Whether or not the `thresholdMax` was adjusted due to the user reaching a new maximum tap rate. |
 | `thresholdMax` | Number | A theoretical maximum number of taps the user can achieve in the availiable `eefrtTimeLimit` based on their maximum number of taps per second. This represents 100% of the participant's effort and trial effort thresholds are calculated based of this value. |
 | `createdAt` | Date | A timestamp measured in seconds since January 1, 1970 (UTC). |
-| `powerCountdown` | Number | The Game Time at which the power-up countdown timer begins to tick down. If this value is `0` then an interruption occured and the powertimer was never shown. |
+| `powerCountdown` | Number | The Game Time at which the power-up countdown timer begins to tick down, which happens as soon as the user chooses a route. If this value is `0` then no power-up was recorded for this trial: either the route choice timed out (`choice` is 'timeout'), or the trial was interrupted before the power-up finished (`choice` is 'interruption'), including an interruption during the power-up itself. |
