@@ -22,6 +22,9 @@ data class PracticeTaskAttempt(
     @ColumnInfo(name = "trial_success") val trialSuccess: Int,
     @ColumnInfo(name = "max_press_count") val maxPressCount: Int,
     @ColumnInfo(name = "power_countdown") val powerCountdown: Int,
+    // 'route 1', 'route 2' or 'timeout'; null for the first two practice rounds, which offer no route choice,
+    // and for rows saved before this column was added (see AppDatabase.MIGRATION_1_2)
+    @ColumnInfo(name = "choice") val choice: String?,
 ) : EefrtTaskAttempt
 
 @Dao
